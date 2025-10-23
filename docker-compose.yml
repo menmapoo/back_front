@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  # MariaDB Database
+  mariadb:
+    image: mariadb:latest
+    container_name: mariadb
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: compagnie
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - spring-net
+
+  #Spring Boot Backend
+  backend:
+    build: .
+    container_name: spring-backend
+    depends_on:
+      - mariadb
+    ports:
+      - "9090:9090"
+    networks:
+      - spring-net
+
+  # React Frontend
+  frontend:
+    build: ./src/main/webapp/reactjs
+    container_name: react-frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    networks:
+      - spring-net
+
+networks:
+  spring-net:
+    driver: bridge
+
+volumes:
+  db_data:
